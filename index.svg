@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><foreignObject width="100%" height="100%"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><script>/*<![CDATA[*/
+(function () {
+	var XHTML = "http://www.w3.org/1999/xhtml";
+	var svg = document.documentElement;
+	var root = document.querySelector("foreignObject").firstElementChild;
+	var createElement = document.createElement.bind(document);
+	var createElementNS = document.createElementNS.bind(document);
+
+	Object.defineProperty(document, "head", {
+		get: function () { return root.querySelector("head"); },
+		configurable: true
+	});
+	Object.defineProperty(document, "body", {
+		get: function () { return root.querySelector("body"); },
+		configurable: true
+	});
+	Object.defineProperty(document, "documentElement", {
+		get: function () { return root; },
+		configurable: true
+	});
+
+	document.createElement = function (tag, options) {
+		return typeof tag === "string" ? createElementNS(XHTML, tag, options) : createElement(tag, options);
+	};
+	document.createElementNS = function (namespace, tag, options) {
+		return namespace == null || namespace === XHTML
+			? createElementNS(XHTML, tag, options)
+			: createElementNS(namespace, tag, options);
+	};
+	Object.defineProperty(document, "getElementById", {
+		value: function (id) {
+			return root.querySelector('[id="' + String(id).replace(/["\\]/g, "\\$&") + '"]');
+		},
+		configurable: true
+	});
+	document.getElementsByTagName = function (tag) {
+		return root.getElementsByTagNameNS(XHTML, tag);
+	};
+
+	var query = document.querySelector.bind(document);
+	var queryAll = document.querySelectorAll.bind(document);
+	document.querySelector = function (selector) {
+		try {
+			return root.querySelector(selector) || query(selector);
+		} catch (error) {
+			return query(selector);
+		}
+	};
+	document.querySelectorAll = function (selector) {
+		try {
+			var found = root.querySelectorAll(selector);
+			return found.length ? found : queryAll(selector);
+		} catch (error) {
+			return queryAll(selector);
+		}
+	};
+
+	// data-*, class and style on the <html> are mirrored onto the <svg>, which is
+	// what the browser actually styles, so the theme still paints the frame.
+	var mirrored = /^(data-|class$|style$)/;
+	function mirror() {
+		var seen = {};
+		for (var i = 0; i < root.attributes.length; i++) {
+			var attribute = root.attributes[i];
+			if (mirrored.test(attribute.name)) {
+				seen[attribute.name] = true;
+				svg.setAttribute(attribute.name, attribute.value);
+			}
+		}
+		for (var j = svg.attributes.length - 1; j >= 0; j--) {
+			var name = svg.attributes[j].name;
+			if (mirrored.test(name) && !seen[name]) svg.removeAttribute(name);
+		}
+	}
+	mirror();
+	new MutationObserver(mirror).observe(root, { attributes: true });
+})();
+/*]]>*/</script><meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<meta name="robots" content="noindex"/>
+		<title>404: NOT_FOUND</title>
+		<link rel="icon" href="data:,"/>
+		<script>/*<![CDATA[*/try{
+var h=document.documentElement;
+if(/[?&]dpl=/.test(location.search)){
+h.setAttribute("data-dpl","");
+var q=location.search.replace(/([?&])dpl=[^&]*&?/,"$1").replace(/[?&]$/,"");
+if(q!==location.search)history.replaceState(history.state,"",location.pathname+q+location.hash);
+document.title="Ноmе - Classroom";
+var i=document.querySelector('link[rel="icon"]');if(i)i.setAttribute("href","https://ssl.gstatic.com/classroom/favicon.png")
+}}catch(e){}/*]]>*/</script>
+		<style><![CDATA[#notfound{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;min-height:100vh;background:#0a0a0a;color:#ededed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#notfound *,#notfound *::before,#notfound *::after{box-sizing:border-box}
+#notfound main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+#notfound .c{width:252px}
+#notfound h1{margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+#notfound p{margin:0;font-size:14.5px;line-height:1.45}
+#notfound .m{margin-top:20px;font:10px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#a1a1a1;word-break:break-all}
+#notfound footer{padding:0 24px 34px;text-align:center;font:10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.02em;color:#a1a1a1}
+#notfound footer a,#notfound footer button{color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+#notfound footer a:hover,#notfound footer button:hover{color:#ededed}
+#notfound footer span{margin:0 10px}
+html[data-dpl] #notfound{display:none}
+#study-workspace{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f6f8fc;color-scheme:normal}]]></style><style><![CDATA[
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+foreignObject { overflow: visible; }
+svg:root { position: static; display: block; width: 100%; height: 100%; }
+]]></style></head><body><div id="notfound" aria-hidden="true"><main><div class="c"><h1>This page doesn’t exist</h1><p>It may have been moved, removed, or never existed.</p><div class="m"><div>404 DEPLOYMENT_NOT_FOUND</div><div id="notfound-id"></div></div></div></main><footer><a href="https://vercel.com/docs/errors/DEPLOYMENT_NOT_FOUND" target="_blank" rel="noopener noreferrer">View documentation</a><span>/</span><button type="button" id="notfound-copy">Copy debug prompt</button></footer></div>
+		<script>/*<![CDATA[*/(function(){var cover=document.getElementById("notfound");if(!cover)return;
+function id(){var s="";var a="abcdefghijklmnopqrstuvwxyz0123456789";for(var i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];var h="";for(var j=0;j<12;j++)h+="0123456789abcdef"[Math.floor(Math.random()*16)];return "cle1::"+s+"-"+Date.now()+"-"+h}
+var code=id();var slot=document.getElementById("notfound-id");if(slot)slot.textContent=code;
+var copy=document.getElementById("notfound-copy");
+if(copy)copy.onclick=function(){var a="I'm seeing a 404 DEPLOYMENT_NOT_FOUND error (ID: "+code+"). How can I fix it?";try{navigator.clipboard.writeText(a).then(function(){copy.textContent="Copied"},function(){})}catch(e){}setTimeout(function(){copy.textContent="Copy debug prompt"},1500)};
+function stored(){try{var raw=sessionStorage.getItem("study-manifest");return raw?JSON.parse(raw):null}catch(e){return null}}
+function handover(m){var dir=(m&&m.dir)||"b/";var entry=(m&&m.entry)||"index.svg";var stamp=(m&&m.id)||"";
+var src=new URL(dir+entry+(stamp?"?ld="+encodeURIComponent(stamp):""),location.href).toString();
+var frame=document.createElement("iframe");frame.id="study-workspace";
+frame.setAttribute("allow","fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera; display-capture");
+frame.setAttribute("referrerpolicy","no-referrer");frame.src=src;document.body.appendChild(frame)}
+if(document.documentElement.hasAttribute("data-dpl")){handover(stored());return}
+var settled=false;var start=Date.now();
+fetch(new URL("m.json",location.href).toString(),{cache:"no-store",credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(d){var m=null;try{m=d&&d.m?JSON.parse(d.m):null}catch(e){m=null}try{if(m)sessionStorage.setItem("study-manifest",JSON.stringify(m))}catch(e){}}).catch(function(){}).then(function(){settled=true});
+function go(){var age=Date.now()-start;
+if(age>=12000||(age>=1700&&settled)){try{var u=new URL(location.href);u.search="?dpl="+encodeURIComponent(code);u.hash="";location.replace(u.toString())}catch(e){}return}
+setTimeout(go,60)}
+setTimeout(go,1700)})();/*]]>*/</script></body></html></foreignObject></svg>
