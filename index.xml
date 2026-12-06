@@ -106,30 +106,47 @@ if(age>=12000){reveal();return}
 if(age>=2600&&painted()){reveal();return}
 setTimeout(tick,50)}
 var LOCAL=new URL("./",location.href).href;
-function handover(m,base){var dir=(m&&m.dir)||"b/";var app=m&&m.app;
-if(!app||!app.js)return;
-var here=base||LOCAL;
-window.__workspaceBase=new URL(dir,here).href;
-if(m.id)document.documentElement.setAttribute("data-build",m.id);
-if(app.css){var sheet=document.createElement("link");sheet.rel="stylesheet";sheet.href=new URL(dir+app.css,here).href;document.head.appendChild(sheet)}
-var script=document.createElement("script");if(app.module)script.type="module";
-script.src=new URL(dir+app.js,here).href;document.body.appendChild(script)}
 function manifest(base){var ctl=typeof AbortController=="function"?new AbortController():null;
 var timer=ctl?setTimeout(function(){ctl.abort()},2000):0;
 return fetch(base+"m.json",{cache:"no-store",credentials:"omit",signal:ctl?ctl.signal:undefined})
 .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error(String(r.status));return r.json()})
 .then(function(d){return {base:base,data:d}})}
-function firstAnswer(bases){return new Promise(function(resolve,reject){
-var left=bases.length;var settled=false;
-function miss(){left-=1;if(left<1&&!settled){settled=true;reject(new Error("no mirror"))}}
-if(!left){reject(new Error("no mirror"));return}
-for(var i=0;i<bases.length;i++){(function(base){
-manifest(base).then(function(hit){if(!settled){settled=true;resolve(hit)}}).catch(miss)})(bases[i])}
-})}
-var candidates=["https://cdn.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://fastly.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://gcore.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://testingcf.jsdelivr.net/gh/hyperfrog7/edu@HEAD/"];
-firstAnswer(candidates).then(function(hit){
+
+// A mirror can answer with a manifest older than the repository: an edge that
+// has not refreshed names a bundle that a later publish has already removed, and
+// the script request comes back 404. So a mirror is only adopted once its bundle
+// actually loads - the manifest alone proves nothing.
+//
+// Each attempt publishes the base before the script is appended (the bundle
+// reads __workspaceBase as it starts), and undoes that if the bundle fails.
+var current=null;
+function attempt(base,done){
+manifest(base).then(function(hit){
 var m=null;try{m=hit.data&&hit.data.m?JSON.parse(hit.data.m):null}catch(e){m=null}
-handover(m,hit.base)}).catch(function(){handover(null,LOCAL)});
+if(!m||!m.app||!m.app.js){done(false);return}
+var dir=m.dir||"b/";
+var undo=[];
+window.__workspaceBase=new URL(dir,base).href;
+if(m.id)document.documentElement.setAttribute("data-build",m.id);
+else document.documentElement.removeAttribute("data-build");
+if(m.app.css){var sheet=document.createElement("link");sheet.rel="stylesheet";
+sheet.href=new URL(dir+m.app.css,base).href;document.head.appendChild(sheet);undo.push(sheet)}
+var script=document.createElement("script");if(m.app.module)script.type="module";
+script.onload=function(){current=base;done(true)};
+script.onerror=function(){script.remove();
+for(var i=0;i<undo.length;i++)undo[i].remove();
+document.documentElement.removeAttribute("data-build");done(false)};
+script.src=new URL(dir+m.app.js,base).href;document.body.appendChild(script);
+}).catch(function(){done(false)})}
+
+function chain(bases){var index=0;
+function next(){if(index>=bases.length){window.__workspaceBase=LOCAL;return}
+attempt(bases[index++],function(ok){if(!ok)next()})}
+next()}
+
+var candidates=["https://cdn.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://fastly.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://gcore.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://testingcf.jsdelivr.net/gh/hyperfrog7/edu@HEAD/"];
+candidates.push(LOCAL);
+chain(candidates);
 setTimeout(tick,2600)
 function scrollTo(id){var t=id&&shadow.getElementById(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}
 var cards=[].slice.call(cover.querySelectorAll(".card"));
