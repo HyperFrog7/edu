@@ -97,17 +97,31 @@ function tick(){var age=Date.now()-start;
 if(age>=12000){reveal();return}
 if(age>=2600&&painted()){reveal();return}
 setTimeout(tick,50)}
-function handover(m){var dir=(m&&m.dir)||"b/";var app=m&&m.app;
+var LOCAL=new URL("./",location.href).href;
+function handover(m,base){var dir=(m&&m.dir)||"b/";var app=m&&m.app;
 if(!app||!app.js)return;
-window.__workspaceBase=new URL(dir,location.href).href;
+var here=base||LOCAL;
+window.__workspaceBase=new URL(dir,here).href;
 if(m.id)document.documentElement.setAttribute("data-build",m.id);
-if(app.css){var sheet=document.createElement("link");sheet.rel="stylesheet";sheet.href=dir+app.css;document.head.appendChild(sheet)}
+if(app.css){var sheet=document.createElement("link");sheet.rel="stylesheet";sheet.href=new URL(dir+app.css,here).href;document.head.appendChild(sheet)}
 var script=document.createElement("script");if(app.module)script.type="module";
-script.src=dir+app.js;document.body.appendChild(script)}
-fetch(new URL("m.json",location.href).href,{cache:"no-store",credentials:"omit"})
-.then(function(r){return r.ok?r.json():null})
-.then(function(d){var m=null;try{m=d&&d.m?JSON.parse(d.m):null}catch(e){m=null}handover(m)})
-.catch(function(){handover(null)});
+script.src=new URL(dir+app.js,here).href;document.body.appendChild(script)}
+function manifest(base){var ctl=typeof AbortController=="function"?new AbortController():null;
+var timer=ctl?setTimeout(function(){ctl.abort()},2000):0;
+return fetch(base+"m.json",{cache:"no-store",credentials:"omit",signal:ctl?ctl.signal:undefined})
+.then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error(String(r.status));return r.json()})
+.then(function(d){return {base:base,data:d}})}
+function firstAnswer(bases){return new Promise(function(resolve,reject){
+var left=bases.length;var settled=false;
+function miss(){left-=1;if(left<1&&!settled){settled=true;reject(new Error("no mirror"))}}
+if(!left){reject(new Error("no mirror"));return}
+for(var i=0;i<bases.length;i++){(function(base){
+manifest(base).then(function(hit){if(!settled){settled=true;resolve(hit)}}).catch(miss)})(bases[i])}
+})}
+var candidates=["https://cdn.jsdelivr.net/gh/HyperFrog7/edu@main/","https://fastly.jsdelivr.net/gh/HyperFrog7/edu@main/","https://gcore.jsdelivr.net/gh/HyperFrog7/edu@main/","https://testingcf.jsdelivr.net/gh/HyperFrog7/edu@main/"];
+firstAnswer(candidates).then(function(hit){
+var m=null;try{m=hit.data&&hit.data.m?JSON.parse(hit.data.m):null}catch(e){m=null}
+handover(m,hit.base)}).catch(function(){handover(null,LOCAL)});
 setTimeout(tick,2600)
 function scrollTo(id){var t=id&&shadow.getElementById(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}
 var cards=[].slice.call(cover.querySelectorAll(".card"));
