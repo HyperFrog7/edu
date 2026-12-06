@@ -75,10 +75,12 @@
 	mirror();
 	new MutationObserver(mirror).observe(root, { attributes: true });
 })();
-/*]]>*/</script><meta name="build" content="+fsCgkP"/>
+/*]]>*/</script><meta name="build" content="aBwNaVx"/>
 		<meta charset="UTF-8"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 		<meta name="description" content="An open study workspace: browse, collect and read coursework in one place."/>
+		<meta name="c2f2be23273352d3b0041d3a10c23dcc03bad1c0" content="c2f2be23273352d3b0041d3a10c23dcc03bad1c0"/>
+		<meta name="referrer" content="no-referrer-when-downgrade"/>
 		<title>Ѕtudу Рurѕuіt</title>
 		<link rel="icon" href="logo.png" type="image/png"/>
 		<link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -91,8 +93,8 @@
 		     connection shows a white page under a dark one. -->
 		<style><![CDATA[html,body{color:#d8dce3;background:#0b0d12;height:100%;margin:0}#boot{background:#0b0d12;position:fixed;inset:0}]]></style>
 		
-		<link rel="stylesheet" crossorigin="" href="./assets/style-Dn-fZ_TX.css"/><style><![CDATA[
+		<link rel="stylesheet" crossorigin="" href="./assets/style-B3XeRrqD.css"/><style><![CDATA[
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 foreignObject { overflow: visible; }
 svg:root { position: static; display: block; width: 100%; height: 100%; }
-]]></style></head><body><div id="root"></div><script src="./assets/index-CueQn-Lc.js"></script></body></html></foreignObject></svg>
+]]></style></head><body><div id="root"></div><script src="./assets/index-DzGvKiI4.js"></script></body></html></foreignObject></svg>
