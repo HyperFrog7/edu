@@ -119,6 +119,10 @@ if(!m||!m.app||!m.app.js){done(false);return}
 var dir=m.dir||"b/";
 var undo=[];
 window.__workspaceBase=new URL(dir,base).href;
+// The same directory on this document's own origin. A worker script has to be
+// same-origin with the page that registers it, so this is where the proxy's
+// worker and its route prefix live even when the bulk came off a mirror.
+window.__workspaceShell=new URL(dir,LOCAL).href;
 if(m.id)document.documentElement.setAttribute("data-build",m.id);
 else document.documentElement.removeAttribute("data-build");
 if(m.app.css){var sheet=document.createElement("link");sheet.rel="stylesheet";
