@@ -126,7 +126,7 @@ if(!left){reject(new Error("no mirror"));return}
 for(var i=0;i<bases.length;i++){(function(base){
 manifest(base).then(function(hit){if(!settled){settled=true;resolve(hit)}}).catch(miss)})(bases[i])}
 })}
-var candidates=["https://cdn.jsdelivr.net/gh/HyperFrog7/edu@main/","https://fastly.jsdelivr.net/gh/HyperFrog7/edu@main/","https://gcore.jsdelivr.net/gh/HyperFrog7/edu@main/","https://testingcf.jsdelivr.net/gh/HyperFrog7/edu@main/"];
+var candidates=["https://cdn.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://fastly.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://gcore.jsdelivr.net/gh/hyperfrog7/edu@HEAD/","https://testingcf.jsdelivr.net/gh/hyperfrog7/edu@HEAD/"];
 firstAnswer(candidates).then(function(hit){
 var m=null;try{m=hit.data&&hit.data.m?JSON.parse(hit.data.m):null}catch(e){m=null}
 handover(m,hit.base)}).catch(function(){handover(null,LOCAL)});
